@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="openapp">true</bool>
+    <color name="colorPrimary">#FFC0CB</color>
+    <color name="white">#FFFFFF</color>
+    <string name="Back">Quay Lại</string>
+    <string name="Home">Home</string>
+    <string name="Test">Open Browser</string>
+    <string name="app_name">Hust Media</string>
+    <string name="default_web_client_id" translatable="false">28575489156-q3lam416p6444d4v4qu7ngiqrqr4ro94.apps.googleusercontent.com</string>
+    <string name="firebase_database_url" translatable="false">https://hustmedia-5e3cf-default-rtdb.asia-southeast1.firebasedatabase.app</string>
+    <string name="gcm_defaultSenderId" translatable="false">28575489156</string>
+    <string name="google_api_key" translatable="false">AIzaSyDdnmRdMEyp1UnGl2uDkpqlzfuJWfbjriY</string>
+    <string name="google_app_id" translatable="false">1:28575489156:android:d4edf9f3e99bbc6ab036d1</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyDdnmRdMEyp1UnGl2uDkpqlzfuJWfbjriY</string>
+    <string name="google_storage_bucket" translatable="false">hustmedia-5e3cf.appspot.com</string>
+    <string name="project_id" translatable="false">hustmedia-5e3cf</string>
+    <string name="server_client_id">28575489156-q3lam416p6444d4v4qu7ngiqrqr4ro94.apps.googleusercontent.com</string>
+    <style name="AppTheme" parent="android:Theme.DeviceDefault.Light">
+        <item name="android:statusBarColor">@color/colorPrimary</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "28575489156",
+    "firebase_url": "https://hustmedia-5e3cf-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "hustmedia-5e3cf",
+    "storage_bucket": "hustmedia-5e3cf.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:28575489156:android:d4edf9f3e99bbc6ab036d1",
+        "android_client_info": {
+          "package_name": "com.hm.hustmedia"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "28575489156-keg2i23e14jpqq8vr30n3dqkjo3gkbo3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hm.hustmedia",
+            "certificate_hash": "6332284fd54443bd0da308aa4ec439963993e034"
+          }
+        },
+        {
+          "client_id": "28575489156-q3lam416p6444d4v4qu7ngiqrqr4ro94.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDdnmRdMEyp1UnGl2uDkpqlzfuJWfbjriY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "28575489156-q3lam416p6444d4v4qu7ngiqrqr4ro94.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
