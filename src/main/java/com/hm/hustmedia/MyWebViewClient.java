@@ -71,8 +71,7 @@ class MyWebViewClient extends WebViewClient {
         }
         else if (url.indexOf("tecom.pro") > -1) return false;
         else if (url.indexOf("tecom.media") > -1) return false;
-        else if (url.indexOf("a-ads.com") > -1) {
-
+        else if (url.indexOf("a-ads.com") > -1 || url.indexOf("aads.com") > -1) {
 // Assuming this code is within an activity or a fragment
             Context context = view.getContext();
             CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();

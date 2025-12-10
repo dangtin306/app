@@ -2,6 +2,7 @@ package com.hm.hustmedia;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.DownloadManager;
 import android.content.ClipData;
@@ -17,6 +18,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
@@ -27,6 +29,7 @@ import android.webkit.PermissionRequest;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -38,8 +41,6 @@ import android.widget.VideoView;
 import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.initialization.InitializationStatus;
 import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
@@ -47,12 +48,10 @@ import com.google.android.gms.ads.initialization.OnInitializationCompleteListene
 public class MainActivity extends Activity {
     String adasdsadsa32342 = null;
     private VideoView videoView;
-
     SwipeRefreshLayout mySwipeRefreshLayout;
     private WebView mainWebView;
     private RelativeLayout mainLayout;
-    private AdView mAdView;
-
+    private ads_banner myBanner;
     @SuppressLint({"MissingInflatedId", "HardwareIds"})
     public static String getDeviceId(Context context) {
         return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
@@ -75,9 +74,12 @@ public class MainActivity extends Activity {
 
             setContentView(R.layout.splash);
             setContentView(R.layout.activity_main);
-
             mainLayout = findViewById(R.id.main_layout);
             mainLayout.setVisibility(View.GONE);
+            // Khởi tạo SDK AdMob
+            ads_banner.initializeAds(this);
+            // Tạo và tải banner
+            myBanner = new ads_banner(this, R.id.adView);
             mainWebView = findViewById(R.id.activity_main_webview);
             videoView = findViewById(R.id.videoView);
             WebSettings webSettings = mainWebView.getSettings();
@@ -94,8 +96,10 @@ public class MainActivity extends Activity {
             String currentUserAgent = mainWebView.getSettings().getUserAgentString();
             String newAgent = currentUserAgent + " hustmedia-android";
             mainWebView.getSettings().setUserAgentString(newAgent);
-            mainWebView.addJavascriptInterface(new WebAppInterface(), "NativeAndroid");
-
+            mainWebView.addJavascriptInterface(
+                    new WebAppInterface(this, mainWebView),
+                    "NativeAndroid"
+            );
             mainWebView.setWebChromeClient(new MyWebChromeClient() {
 
                 private String currentUrl;
@@ -158,15 +162,15 @@ public class MainActivity extends Activity {
             String value = intent.getStringExtra("urlpass");
 
             if (value == null) {
-                value = "https://hust.media/home/?verhustapp=app17";
-                adasdsadsa32342 = "https://hust.media/home/?verhustapp=app17";
+                value = "https://hust.media/home/?verhustapp=app24";
+                adasdsadsa32342 = "https://hust.media/home/?verhustapp=app24";
             } else {
                 adasdsadsa32342 = value;
             }
 
             SharedPreferences sharedPreferences = getSharedPreferences("MyPrefs", Context.MODE_PRIVATE);
             boolean isOpenApp = sharedPreferences.getBoolean("openapp", true);
-            if (isOpenApp == false && value == "https://hust.media/home/?verhustapp=app17") {
+            if (isOpenApp == false && value == "https://hust.media/home/?verhustapp=app24") {
                 SharedPreferences.Editor editor = sharedPreferences.edit();
                 editor.putBoolean("openapp", true);
                 editor.apply();
@@ -175,7 +179,7 @@ public class MainActivity extends Activity {
                     device_id = getDeviceId(getApplicationContext());
                     // Log ra ANDROID_ID
                     Log.d("device_id", "Device ID: " + device_id);
-                    adasdsadsa32342 = "https://hust.media/home/?verhustapp=app17&device_id=" + device_id + "&device_type=android";
+                    adasdsadsa32342 = "https://hust.media/home/?verhustapp=app24&device_id=" + device_id + "&device_type=android";
                     mainWebView.loadUrl(adasdsadsa32342);
                     new Handler().postDelayed(new Runnable() {
                         @Override
@@ -196,13 +200,9 @@ public class MainActivity extends Activity {
                             }, 2700);
                         }
                     }, 500);
-                    // Tìm AdView theo id và tải quảng cáo
-                    mAdView = findViewById(R.id.adView);
-                    AdRequest adRequest = new AdRequest.Builder().build();
-                    mAdView.loadAd(adRequest);
-                    hideAdView(); // Ẩn AdView nếu URL chứa hostname
+                    myBanner.hideAdView(); // Ẩn AdView nếu URL chứa hostname
                 } catch (SecurityException e) {
-                    adasdsadsa32342 = "https://hust.media/home/?verhustapp=app17&device_id=" + device_id + "&device_type=android";
+                    adasdsadsa32342 = "https://hust.media/home/?verhustapp=app24&device_id=" + device_id + "&device_type=android";
                     mainWebView.loadUrl(adasdsadsa32342);
                     new Handler().postDelayed(new Runnable() {
                         @Override
@@ -313,130 +313,19 @@ public class MainActivity extends Activity {
 //            }
 //
 //        }
-
+        // Dành cho API >= 24
+        @Override
+        @TargetApi(Build.VERSION_CODES.N)
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            String url = request.getUrl().toString();
+//            Toast.makeText(MainActivity.this, "url: " + url, Toast.LENGTH_SHORT).show();
+            return handleUrl(view, url);
+        }
+        // Dành cho API < 24
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
-            if (!DetectConnection.checkInternetConnection(MainActivity.this)) {
-                Context context = view.getContext();
-                Intent intent = new Intent(context, splash.class).putExtra("urlpass", url);
-                context.startActivity(intent);
-                return false;
-            }
-            String currentUrl = view.getUrl();
-
-            String hostname;
-            // YOUR HOSTNAME
-            hostname = "hust.media";
-            Uri uri = Uri.parse(url);
-//            Log.d("url load", "Device ID: " + url);
-//                Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
-            if (url.indexOf("hustmedia://openhust") > -1
-            ) {
-                return false;
-            } else if (url.endsWith(".mp4")) {
-                view.loadUrl(url);
-                return true;
-            } else if (url.indexOf("open_rewarded_ads") > -1) {
-//                 Lấy giá trị của tham số redirect_hust
-                String redirectHustValue = uri.getQueryParameter("redirect_hust");
-//                Toast.makeText(getApplicationContext(), redirectHustValue, Toast.LENGTH_LONG).show();
-                Context context = view.getContext();
-                Intent intent = new Intent(context, RewardActivity.class).putExtra("urlback", redirectHustValue);
-                context.startActivity(intent);
-                return true;
-            } else if (url.indexOf("auth/login_google") > -1) {
-                if ( url.contains("uiviewcontroller" ))
-                {
-                    Context context = view.getContext();
-                    CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
-                    CustomTabsIntent customTabsIntent = builder.build();
-                    customTabsIntent.launchUrl(context, Uri.parse(url));
-                }
-                else
-                {
-                    // Assuming this code is within an activity or a fragment
-                    String device_id = getDeviceId(getApplicationContext());
-                    Context context = view.getContext();
-                    if (url.indexOf("&apikey=") > -1) {
-                        String apikey = uri.getQueryParameter("apikey");
-                        Intent intent = new Intent(context, logingoogle.class).putExtra("device_id", device_id).putExtra("apikey", apikey);
-                        context.startActivity(intent);//error in this line
-                    } else {
-                        Intent intent = new Intent(context, logingoogle.class).putExtra("device_id", device_id);
-                        context.startActivity(intent);//error in this line
-                    }
-                }
-                return true;
-            } else if (url.contains("uiviewcontroller")
-                    || url.contains("cdn.bmcdn")
-                    || url.contains("appsflyer")
-                    || url.contains("adskeeper.com")
-                    || url.contains("criteo.com")
-                    || url.contains("adjust.com")
-                    || url.contains("accounts.google")
-                    || url.contains("g.doubleclick.net")
-                    || url.contains("appier.net")
-                    || url.contains("?gclid=")
-                    || url.contains("adroll.com")
-                    || url.contains("&gclid=")
-            ) {
-// Assuming this code is within an activity or a fragment
-                Context context = view.getContext();
-                CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
-                CustomTabsIntent customTabsIntent = builder.build();
-                customTabsIntent.launchUrl(context, Uri.parse(url));
-                return true;
-            } else if (url.contains("showadview")) {
-                showAdView(); // Ẩn AdView nếu URL chứa ho
-                return false;
-            } else if (url.contains("hideadview")) {
-                hideAdView(); // Ẩn AdView nếu URL chứa hostname
-                return false;
-            } else if (url.startsWith("file:") || (uri.getHost() != null && uri.getHost().endsWith(hostname))) {
-                hideAdView(); // Ẩn AdView nếu URL chứa hostname
-                return false;
-            } else if (
-                     url.indexOf("anime/play") > -1
-                    || url.indexOf("payeer.com") > -1
-                    || url.indexOf("perfectmoney") > -1
-                    || url.indexOf("paypal.com") > -1
-            ) {
-                Context context = view.getContext();
-                Intent intent = new Intent(context, webnhung.class).putExtra("urlpass", url).putExtra("urlback", currentUrl);
-                context.startActivity(intent);
-                return true;
-            } else if (url.indexOf("id.zalo.me") > -1) {
-//            startActivity(new Intent(MainActivity.this, webnhung.class).putExtra("urlpass", webUrl));
-                Context context = view.getContext();
-                Intent intent = new Intent(context, webnhung.class).putExtra("urlpass", url).putExtra("urlback", currentUrl);
-                context.startActivity(intent);//error in this line
-//            view.getContext().startActivity(intent);
-                return true;
-            } else if (url.indexOf("id.zalo") > -1) return false;
-            else if (url.indexOf("zingmp3") > -1) return false;
-            else if (url.indexOf("googleadservices") > -1) {
-                Context context = view.getContext();
-                Intent intent = new Intent(context, webnhung.class).putExtra("urlpass", url).putExtra("urlback", currentUrl);
-                context.startActivity(intent);
-                return true;
-            } else if (url.contains("a-ads.com")) {
-                Context context = view.getContext();
-                Intent intent = new Intent(context, webnhung.class).putExtra("urlpass", url).putExtra("urlback", currentUrl);
-                context.startActivity(intent);
-                return true;
-            } else if (url.indexOf("tecom.pro") > -1) return false;
-            else if (url.indexOf("tecom.media") > -1) return false;
-            else if (url.contains("hust.media")) {
-                hideAdView(); // Ẩn AdView nếu URL chứa hostname
-                return false;
-            } else {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                view.getContext().startActivity(intent);
-                return true;
-            }
+            return handleUrl(view, url);
         }
-
-
         @Override
         public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);
@@ -445,11 +334,149 @@ public class MainActivity extends Activity {
     }
 
     public class WebAppInterface {
+        private Context mContext;
+        private WebView mWebView;
+
+        public WebAppInterface(Context context, WebView webView) {
+            this.mContext = context;
+            this.mWebView = webView;
+        }
+
         @JavascriptInterface
         public void copyToClipboard(String text) {
-            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            ClipboardManager clipboard =
+                    (ClipboardManager) mContext.getSystemService(Context.CLIPBOARD_SERVICE);
             ClipData clip = ClipData.newPlainText("demo", text);
             clipboard.setPrimaryClip(clip);
+        }
+
+        @JavascriptInterface
+        public void onRouteChange(String url) {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                // Bây giờ mWebView đã được gán đúng instance
+                ((MainActivity) mContext).handleUrl(mWebView, url);
+            });
+        }
+    }
+    private boolean handleUrl(WebView view, String url) {
+        if (!DetectConnection.checkInternetConnection(MainActivity.this)) {
+            Context context = view.getContext();
+            Intent intent = new Intent(context, splash.class).putExtra("urlpass", url);
+            context.startActivity(intent);
+            return false;
+        }
+        String currentUrl = view.getUrl();
+
+        String hostname;
+        // YOUR HOSTNAME
+        hostname = "hust.media";
+        Uri uri = Uri.parse(url);
+//            Log.d("url load", "Device ID: " + url);
+//                Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
+        if (url.indexOf("hustmedia://openhust") > -1
+        ) {
+            return false;
+        } else if (url.endsWith(".mp4")) {
+            view.loadUrl(url);
+            return true;
+        } else if (url.indexOf("open_rewarded_ads") > -1) {
+//                 Lấy giá trị của tham số redirect_hust
+            String redirectHustValue = uri.getQueryParameter("redirect_hust");
+//                Toast.makeText(getApplicationContext(), redirectHustValue, Toast.LENGTH_LONG).show()oa
+            Context context = view.getContext();
+            Intent intent = new Intent(context, RewardActivity.class).putExtra("urlback", redirectHustValue);
+            context.startActivity(intent);
+            return true;
+        } else if (url.indexOf("auth/login_google") > -1) {
+            if ( url.contains("uiviewcontroller" ))
+            {
+                Context context = view.getContext();
+                CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
+                CustomTabsIntent customTabsIntent = builder.build();
+                customTabsIntent.launchUrl(context, Uri.parse(url));
+            }
+            else
+            {
+                // Assuming this code is within an activity or a fragment
+                String device_id = getDeviceId(getApplicationContext());
+                Context context = view.getContext();
+                if (url.indexOf("&apikey=") > -1) {
+                    String apikey = uri.getQueryParameter("apikey");
+                    Intent intent = new Intent(context, logingoogle.class).putExtra("device_id", device_id).putExtra("apikey", apikey);
+                    context.startActivity(intent);//error in this line
+                } else {
+                    Intent intent = new Intent(context, logingoogle.class).putExtra("device_id", device_id);
+                    context.startActivity(intent);//error in this line
+                }
+            }
+            return true;
+        } else if (url.contains("uiviewcontroller")
+                || url.contains("cdn.bmcdn")
+                || url.contains("appsflyer")
+                || url.contains("adskeeper.com")
+                || url.contains("criteo.com")
+                || url.contains("adjust.com")
+                || url.contains("accounts.google")
+                || url.contains("g.doubleclick.net")
+                || url.contains("appier.net")
+                || url.contains("?gclid=")
+                || url.contains("adroll.com")
+                || url.contains("&gclid=")
+        ) {
+// Assuming this code is within an activity or a fragment
+            Context context = view.getContext();
+            CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
+            CustomTabsIntent customTabsIntent = builder.build();
+            customTabsIntent.launchUrl(context, Uri.parse(url));
+            return true;
+        } else if (url.contains("showadview")) {
+//            Toast.makeText(getApplicationContext(), "show", Toast.LENGTH_LONG).show();
+            myBanner.showAdView(); // Ẩn AdView nếu URL chứa ho
+            return false;
+        } else if (url.contains("hideadview")) {
+            myBanner.hideAdView(); // Ẩn AdView nếu URL chứa hostname
+            return false;
+        } else if (url.startsWith("file:") || (uri.getHost() != null && uri.getHost().endsWith(hostname))) {
+            myBanner.hideAdView(); // Ẩn AdView nếu URL chứa hostname
+            return false;
+        } else if (
+                url.indexOf("anime/play") > -1
+                        || url.indexOf("payeer.com") > -1
+                        || url.indexOf("perfectmoney") > -1
+                        || url.indexOf("paypal.com") > -1
+        ) {
+            Context context = view.getContext();
+            Intent intent = new Intent(context, webnhung.class).putExtra("urlpass", url).putExtra("urlback", currentUrl);
+            context.startActivity(intent);
+            return true;
+        } else if (url.indexOf("id.zalo.me") > -1) {
+//            startActivity(new Intent(MainActivity.this, webnhung.class).putExtra("urlpass", webUrl));
+            Context context = view.getContext();
+            Intent intent = new Intent(context, webnhung.class).putExtra("urlpass", url).putExtra("urlback", currentUrl);
+            context.startActivity(intent);//error in this line
+//            view.getContext().startActivity(intent);
+            return true;
+        } else if (url.indexOf("id.zalo") > -1) return false;
+        else if (url.indexOf("zingmp3") > -1) return false;
+        else if (url.indexOf("googleadservices") > -1) {
+            Context context = view.getContext();
+            Intent intent = new Intent(context, webnhung.class).putExtra("urlpass", url).putExtra("urlback", currentUrl);
+            context.startActivity(intent);
+            return true;
+        } else if (url.indexOf("a-ads.com") > -1 || url.indexOf("aads.com") > -1) {
+            Context context = view.getContext();
+            Intent intent = new Intent(context, webnhung.class).putExtra("urlpass", url).putExtra("urlback", currentUrl);
+            context.startActivity(intent);
+            return true;
+        } else if (url.indexOf("tecom.pro") > -1) return false;
+        else if (url.indexOf("tecom.media") > -1) return false;
+        else if (url.contains("hust.media")) {
+            myBanner.hideAdView(); // Ẩn AdView nếu URL chứa hostname
+            return false;
+        } else {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            view.getContext().startActivity(intent);
+            return true;
         }
     }
 
@@ -567,19 +594,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (mAdView != null) {
-            mAdView.destroy();
+        if (myBanner != null) {
+            myBanner.destroy();
         }
         super.onDestroy();
-    }
-
-    private void hideAdView() {
-        AdView adView = (AdView) findViewById(R.id.adView);
-        adView.setVisibility(View.GONE);
-    }
-    private void showAdView() {
-        AdView adView = (AdView) findViewById(R.id.adView);
-        adView.setVisibility(View.VISIBLE);
     }
 
     @Override

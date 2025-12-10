@@ -33,7 +33,6 @@ public class deeplink extends Activity {
                 startMainActivityWithUrl(url);
             }
         } else {
-
             startMainActivityWithUrl("https://hust.media");
         }
     }

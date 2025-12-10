@@ -26,7 +26,7 @@ class MyWebViewClient2 extends WebViewClient {
         else  if(url.indexOf("facebook.com") > -1 ) return false;
         else  if(url.indexOf("?gclid=") > -1 ) return false;
         else  if(url.indexOf("adroll") > -1 ) return false;
-        else  if(url.indexOf("a-ads.com") > -1 ) return false;
+        else  if (url.indexOf("a-ads.com") > -1 || url.indexOf("aads.com") > -1) return false;
         String hostname;
         // YOUR HOSTNAME
         hostname = "hust.media";

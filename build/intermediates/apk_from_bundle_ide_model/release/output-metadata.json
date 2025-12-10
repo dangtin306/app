@@ -17,13 +17,25 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "outputFile": "../../extracted_apks/release/base-xxhdpi.apk"
+      "outputFile": "../../extracted_apks/release/base-master_2.apk"
     },
     {
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "outputFile": "../../extracted_apks/release/base-master.apk"
+      "outputFile": "../../extracted_apks/release/base-fr.apk"
+    },
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "outputFile": "../../extracted_apks/release/base-vi.apk"
+    },
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "outputFile": "../../extracted_apks/release/base-xxhdpi.apk"
     }
   ],
   "elementType": "File"

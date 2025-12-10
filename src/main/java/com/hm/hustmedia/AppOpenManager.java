@@ -6,6 +6,7 @@ import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.lifecycle.LifecycleObserver;
 import androidx.lifecycle.OnLifecycleEvent;
@@ -57,10 +58,19 @@ public class AppOpenManager implements LifecycleObserver,Application.ActivityLif
                             AppOpenManager.this.appOpenAd = null;
                             isShowingAd = false;
                             fetchAd();
+
+                            // Hiển thị thông báo sau khi quảng cáo đóng
+                            Toast.makeText(
+                                    currentActivity,
+                                    "Show twice per day",
+                                    Toast.LENGTH_LONG
+                            ).show();
                         }
 
                         @Override
-                        public void onAdFailedToShowFullScreenContent(AdError adError) {}
+                        public void onAdFailedToShowFullScreenContent(AdError adError) {
+                            // Có thể log lỗi ở đây nếu cần
+                        }
 
                         @Override
                         public void onAdShowedFullScreenContent() {

@@ -13,6 +13,7 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_INTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <!--    <uses-permission android:name="android.permission.CAMERA" />-->
 
     <application
@@ -25,7 +26,6 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-4574266110812955~3639285547"/>
-
         <activity
 
             android:configChanges="orientation|screenSize"
@@ -90,35 +90,43 @@
             android:name="com.hm.hustmedia.deeplink"
             android:label="hust_media"
             android:exported="true">
-            <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing"
+
+            <!-- Safe Browsing Metadata -->
+            <meta-data
+                android:name="android.webkit.WebView.EnableSafeBrowsing"
                 android:value="true" />
-            <!-- Intent filter for URLs like "https://hust.media/openhust" or "http://hust.media/app" -->
+
+            <!-- Intent filter cho HTTP/HTTPS (được xác minh tự động) -->
             <intent-filter android:autoVerify="true">
-            <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+
+                <!-- HTTP URL -->
                 <data
                     android:scheme="http"
                     android:host="hust.media"
                     android:pathPrefix="/openhust" />
+                <!-- HTTPS URL -->
                 <data
                     android:scheme="https"
                     android:host="hust.media"
                     android:pathPrefix="/openhust" />
             </intent-filter>
 
-            <!-- Intent filter for URI like "hustmedia://app" -->
-            <intent-filter android:autoVerify="true">
-
-            <action android:name="android.intent.action.VIEW" />
+            <!-- Intent filter cho custom scheme (không xác minh tự động) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
+                <!-- Custom Scheme: hustmedia://openhust -->
                 <data
-                    android:host="openhust"
-                    android:scheme="hustmedia" />
+                    android:scheme="hustmedia"
+                    android:host="openhust" />
             </intent-filter>
         </activity>
+
         <activity
             android:name="com.hm.hustmedia.logingoogle"
             android:label="hust_media"
