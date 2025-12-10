@@ -23,18 +23,6 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "outputFile": "../../extracted_apks/release/base-fr.apk"
-    },
-    {
-      "type": "SINGLE",
-      "filters": [],
-      "attributes": [],
-      "outputFile": "../../extracted_apks/release/base-vi.apk"
-    },
-    {
-      "type": "SINGLE",
-      "filters": [],
-      "attributes": [],
       "outputFile": "../../extracted_apks/release/base-xxhdpi.apk"
     }
   ],
